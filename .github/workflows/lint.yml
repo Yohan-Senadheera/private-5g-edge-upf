@@ -1,0 +1,25 @@
+name: lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck -x scripts/*.sh scripts/lib/*.sh scripts/cp/*.sh
+      - name: yamlset against real Open5GS configs
+        run: |
+          pip install pyyaml
+          for nf in upf smf amf; do
+            curl -fsSL "https://raw.githubusercontent.com/open5gs/open5gs/v2.8.0/configs/open5gs/${nf}.yaml.in"               | sed -e 's#@localstatedir@#/usr/local/var#g' -e 's#@sysconfdir@#/usr/local/etc#g' > "/tmp/${nf}.yaml"
+          done
+          python3 scripts/lib/yamlset.py /tmp/upf.yaml upf.pfcp.server '[{"address": "192.0.2.10"}]'
+          python3 scripts/lib/yamlset.py /tmp/upf.yaml upf.pfcp.client null
+          python3 scripts/lib/yamlset.py /tmp/smf.yaml smf.pfcp.client.upf '[{"address": "192.0.2.10"}]'
+          python3 scripts/lib/yamlset.py /tmp/amf.yaml amf.ngap.server '[{"address": "192.0.2.20"}]'
+          grep -q 192.0.2.10 /tmp/upf.yaml && grep -q 192.0.2.10 /tmp/smf.yaml && grep -q 192.0.2.20 /tmp/amf.yaml

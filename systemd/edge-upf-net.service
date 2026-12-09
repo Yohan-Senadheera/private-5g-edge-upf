@@ -1,0 +1,13 @@
+[Unit]
+Description=Edge UPF networking (ogstun, IP forwarding, NAT)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/edge-upf-net up
+ExecStop=/usr/local/sbin/edge-upf-net down
+
+[Install]
+WantedBy=multi-user.target

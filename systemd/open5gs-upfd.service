@@ -1,0 +1,13 @@
+[Unit]
+Description=Open5GS UPF (edge)
+Requires=edge-upf-net.service
+After=edge-upf-net.service network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/open5gs-upfd -c /usr/local/etc/open5gs/upf.yaml
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

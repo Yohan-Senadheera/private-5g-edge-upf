@@ -1,0 +1,4 @@
+source-path=SCRIPTDIR
+external-sources=true
+# ok/fail/info always return 0, so A && ok || fail is safe here.
+disable=SC2015

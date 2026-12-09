@@ -1,0 +1,4 @@
+config/edge-upf.env
+lab/generated/
+*.log
+*.pcap
